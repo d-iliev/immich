@@ -121,12 +121,8 @@ class _AssetViewerState extends ConsumerState<AssetViewer> {
 
     WidgetsBinding.instance.addPostFrameCallback(_onAssetInit);
 
-    // The app is already edge-to-edge here, so only switch when the viewer opens immersive. Restoring
-    // edge-to-edge briefly leaves it on Android, resizing the window mid hero animation and causing a stutter.
     final assetViewer = ref.read(assetViewerProvider);
-    if (!assetViewer.showingControls) {
-      unawaited(_setSystemUIMode(assetViewer.showingControls, assetViewer.showingDetails));
-    }
+    unawaited(_setSystemUIMode(assetViewer.showingControls, assetViewer.showingDetails));
   }
 
   @override

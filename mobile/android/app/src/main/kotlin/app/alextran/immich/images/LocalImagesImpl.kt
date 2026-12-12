@@ -304,7 +304,10 @@ class LocalImagesImpl(context: Context) : LocalImageApi {
   private fun decodeSource(uri: Uri, target: Size, signal: CancellationSignal): Bitmap {
     signal.throwIfCanceled()
     return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-      ImageDecoder.createSource(resolver, uri).decodeBitmap(target)
+      // Decode previews at the size that covers the screen instead of the nearest power-of-two sample,
+      // which can be ~2x the pixels. The extra bytes are copied and uploaded on the UI thread and stall
+      // the viewer's open animation. Unsized requests (originals) are unaffected.
+      ImageDecoder.createSource(resolver, uri).decodeBitmap(target, exactSize = true)
     } else {
       val ref =
         Glide.with(ctx).asBitmap().priority(Priority.IMMEDIATE).load(uri).disallowHardwareConfig()
